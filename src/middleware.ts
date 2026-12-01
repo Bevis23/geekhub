@@ -62,12 +62,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     response.headers.set('Access-Control-Allow-Origin', '*')
   }
 
-  if (isHtmlResponse(response)) {
-    response.headers.set('Speculation-Rules', '"/rules/prefetch.json"')
-  }
-
+  // Speculation Rules prefetch is intentionally disabled: every prefetched
+  // page is a full SSR render that fetches and parses the Telegram channel,
+  // so eager/moderate prefetch multiplies CPU-heavy requests and can push
+  // the site over the Workers Free 10ms CPU budget. Re-enable it only
+  // after the shared cache above makes a render cheap, and then only
+  // with conservative eagerness.
   if (shouldApplyDefaultCache(response)) {
-    response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300')
+    response.headers.set('Cache-Control', 'public, max-age=1800, s-maxage=1800')
   }
 
   return response

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { getTelegramRequestHeaders } from './request'
+import { getTelegramRequestHeaders, TELEGRAM_HTML_CACHE_MAX_AGE } from './request'
+
+describe('telegram html cache', () => {
+  it('shares Telegram HTML for 30 minutes, matching the slow channel update rate', () => {
+    expect(TELEGRAM_HTML_CACHE_MAX_AGE).toBe(60 * 30)
+  })
+})
 
 describe('telegram request headers', () => {
   it('uses deterministic headers without forwarding visitor or platform metadata', () => {

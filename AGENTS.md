@@ -34,8 +34,8 @@
 
 - `src/pages/` contains Astro pages and API-style routes; `src/pages/index.astro` is intentionally thin and calls `getChannelInfo()`.
 - `src/layouts/BaseLayout.astro` wires global CSS, `astro-seo`, the site header/navigation, RSS links, `HEADER_INJECT`, and `FOOTER_INJECT`.
-- `src/middleware.ts` sets `SITE_URL`/`RSS_URL` locals, handles legacy `#tag` search rewrites, and adds speculation/cache headers.
-- Telegram fetching/parsing belongs in `src/lib/telegram/**`; request caching uses `ocache` with 5 min max age, SWR enabled, and 1 hour stale max age.
+- `src/middleware.ts` sets `SITE_URL`/`RSS_URL` locals, handles legacy `#tag` search rewrites, and adds cache headers. Speculation Rules prefetch is disabled (see `src/pages/rules/prefetch.json.ts`): every prefetched page is a full SSR render, and prefetching it multiplies CPU-heavy requests past the Workers Free 10ms budget.
+- Telegram fetching/parsing belongs in `src/lib/telegram/**`; request caching uses `ocache` (30 min max age, in-process only) layered over the Cloudflare Cache API (`caches.default`, 30 min, shared across isolates) in `src/lib/telegram/request.ts`.
 - Shared env helpers are in `src/lib/env.ts`; runtime `process.env` wins over build-time `import.meta.env`, and they do not read `Astro.locals.runtime.env`.
 - Static proxy logic is shared in `src/lib/static-proxy.ts`; both Astro route `src/pages/static/[...url].ts` and Vercel Edge Function `api/static/index.ts` use it, with `/static/:path*` rewritten by `vercel.json`.
 - Do not broaden the static proxy target whitelist unless the task explicitly changes the security model.
